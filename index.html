@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>FlyDesk — Air Ticket MVP Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5f9; --surface:#ffffff; --surface2:#eef3f8; --ink:#0f2233; --muted:#5b6b7a; --line:#dde6ee;
+  --brand:#0b6e4f; --brand2:#0a4d8f; --accent:#ff6b35; --accent-ink:#fff;
+  --navy:#0a2540; --sky:#e8f2fb; --gold:#f5a623;
+  --ok:#0b6e4f; --warn-bg:#fff4e5; --warn-ink:#7a4a00;
+  --radius:18px; --shadow:0 10px 30px rgba(10,37,64,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c1620; --surface:#132231; --surface2:#1a2e42; --ink:#eaf2f8; --muted:#9db0c0; --line:#24394e; --sky:#162c42; --shadow:0 10px 30px rgba(0,0,0,.35); --warn-bg:#3a2a10; --warn-ink:#ffd9a0; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.display{font-family:"Plus Jakarta Sans","Hind Siliguri",sans-serif}
+button,[role="button"],select,input{font:inherit}
+button,select,input[type="date"]{min-height:44px}
+a{color:var(--brand2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+.topbar{background:var(--navy);color:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Plus Jakarta Sans";font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-size:20px}
+.logo small{display:block;font-family:"Hind Siliguri";font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#bcd3e8}
+.topnav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.topnav a{color:#dbe9f5;text-decoration:none;padding:10px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.topnav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.demo-badge{background:#ffd166;color:#3a2a00;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
+
+/* hero + search */
+.hero{background:linear-gradient(180deg,var(--navy) 0%, #0d3a63 78%, var(--bg) 78.2%);padding:26px 0 0}
+.hero h1{color:#fff;font-size:clamp(26px,4.5vw,42px);line-height:1.08;margin:6px 0 6px;max-width:640px}
+.hero p.sub{color:#c7dcee;margin:0 0 18px;font-size:16px;max-width:560px}
+.search-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:18px;border:1px solid var(--line)}
+.trip-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.trip-tabs label{cursor:pointer}
+.trip-tabs input{position:absolute;opacity:0}
+.trip-tabs span{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px;background:var(--surface)}
+.trip-tabs input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.trip-tabs input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:2.2fr 1.4fr 1.4fr 1.2fr}.grid .route{grid-column:span 1}}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field select,.field input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+.route-box{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.swap{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--sky);cursor:pointer;font-size:18px;color:var(--brand2)}
+.search-btn{width:100%;margin-top:14px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:14px;font-weight:800;font-size:17px;cursor:pointer;min-height:52px}
+.search-btn:hover{filter:brightness(1.05)}
+.quick-routes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick-routes button{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);min-height:38px}
+.err{display:none;background:#fdecec;color:#8a1f1f;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+@media (prefers-color-scheme: dark){.err{background:#3d1d1d;color:#ffb3b3}}
+
+/* steps */
+.steps{display:flex;gap:0;margin:22px 0 14px;flex-wrap:wrap;padding-bottom:2px}
+.step{flex:1 1 20%;min-width:64px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);position:relative;padding-top:22px}
+@media(max-width:480px){.step{font-size:11px}}
+.step::before{content:attr(data-n);position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px}
+.step::after{content:"";position:absolute;top:10px;left:calc(-50% + 12px);width:calc(100% - 24px);height:2px;background:var(--line)}
+.step:first-child::after{display:none}
+.step.on{color:var(--brand)}
+.step.on::before{background:var(--brand);color:#fff;border-color:var(--brand)}
+.step.done{color:var(--ink)}
+.step.done::before{background:var(--navy);color:#fff}
+
+/* results */
+.results-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.results-head h2{margin:0;font-size:22px}
+.results-head .meta{color:var(--muted);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select{border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--surface);color:var(--ink);min-height:42px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:42px;color:var(--ink)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.flight{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(10,37,64,.05)}
+.flight-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.airline{display:flex;gap:10px;align-items:center;min-width:170px}
+.airline .alogo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;flex:none}
+.airline b{display:block;font-size:15px;line-height:1.2}
+.airline span{font-size:12px;color:var(--muted)}
+.timeline{flex:1;display:flex;align-items:center;gap:10px;min-width:240px}
+.timeline .t{text-align:center}
+.timeline .t b{font-size:19px;display:block;line-height:1.1}
+.timeline .t span{font-size:12px;color:var(--muted)}
+.path{flex:1;text-align:center}
+.path .line{height:2px;background:var(--line);position:relative;margin:6px 4px}
+.path .line::before,.path .line::after{content:"";position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--brand2)}
+.path .line::before{left:0}.path .line::after{right:0;background:var(--accent)}
+.path small{color:var(--muted);font-size:12px;display:block}
+.path .stop{font-size:12px;font-weight:700;color:var(--brand)}
+.pricebox{text-align:right;min-width:130px}
+.pricebox .p{font-size:22px;font-weight:800;font-family:"Plus Jakarta Sans"}
+.pricebox small{display:block;color:var(--muted);font-size:12px}
+.pricebox button{margin-top:8px;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;width:100%}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12px;background:var(--sky);color:var(--brand2);border-radius:999px;padding:4px 9px;font-weight:600}
+.tag.refund{background:var(--warn-bg);color:var(--warn-ink)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+
+/* booking layout */
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:900px){.layout{grid-template-columns:1.7fr 1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.frow{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.frow{grid-template-columns:1fr 1fr}.frow .full{grid-column:1/-1}}
+.frow input,.frow select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface);color:var(--ink)}
+.frow label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+.summary{position:sticky;top:12px}
+.summary .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.summary .row.total{font-size:18px;font-weight:800;border-bottom:0;font-family:"Plus Jakarta Sans"}
+.pay-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pay-tabs button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 6px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);min-height:56px}
+.pay-tabs button.on{border-color:var(--brand);background:var(--sky)}
+.pay-tabs button small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.pay-btn{width:100%;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;min-height:54px}
+.pay-btn:disabled{opacity:.6}
+.backlink{background:none;border:0;color:var(--brand2);font-weight:700;cursor:pointer;padding:10px 4px;min-height:44px}
+.note{font-size:13px;color:var(--muted)}
+
+/* ticket */
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
+.ticket-head{background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.ticket-head .pnr{font-family:"Plus Jakarta Sans";font-weight:800;font-size:22px;letter-spacing:.06em}
+.ticket-body{padding:18px}
+.ticket-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:640px){.ticket-grid{grid-template-columns:repeat(4,1fr)}}
+.ticket-grid small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.ticket-grid b{font-size:16px}
+.barcode{height:52px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 11px,var(--ink) 11px 14px,transparent 14px 17px);opacity:.85;margin-top:14px}
+.success-banner{background:#e6f4ee;border:1px solid #bfe3d2;color:#084c36;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-weight:600}
+@media (prefers-color-scheme: dark){.success-banner{background:#123528;color:#a9e6c8;border-color:#1e5c43}}
+
+/* info sections */
+.section{padding:30px 0 6px}
+.section h2{font-size:24px;margin:0 0 6px}
+.section .lead{color:var(--muted);margin:0 0 16px;max-width:640px}
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card .price{font-family:"Plus Jakarta Sans";font-weight:800;font-size:20px}
+.card h3{margin:6px 0 4px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.route-card{cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--ink)}
+.route-card:hover{border-color:var(--brand)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.checklist li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px}
+.checklist .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.checklist b{display:block}
+.checklist span{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;padding:26px 0 10px;text-align:center}
+.hidden{display:none!important}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="logo"><div class="logo-mark" aria-hidden="true">✈</div><div>FlyDesk<small>Air Ticket MVP · Demo</small></div></div>
+    <span class="demo-badge">Prototype — no real tickets are issued</span>
+    <nav class="topnav" aria-label="Main">
+      <a href="#search">Search flights</a>
+      <a href="#popular">Popular routes</a>
+      <a href="#launch">Launch checklist</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="search">
+  <div class="wrap">
+    <h1>Book flights across Bangladesh &amp; beyond</h1>
+    <p class="sub">Search, compare fares, add passenger details and pay with bKash, Nagad or card — the full booking flow, working end to end as a demo.</p>
+
+    <form class="search-card" id="searchForm" novalidate>
+      <div class="trip-tabs" role="radiogroup" aria-label="Trip type">
+        <label><input type="radio" name="trip" value="round" checked><span>↔ Round trip</span></label>
+        <label><input type="radio" name="trip" value="oneway"><span>→ One way</span></label>
+      </div>
+      <div class="grid">
+        <div class="field route">
+          <div class="route-box">
+            <div><label for="fromCity">From</label><select id="fromCity"></select></div>
+            <button type="button" class="swap" id="swapBtn" aria-label="Swap from and to">⇄</button>
+            <div><label for="toCity">To</label><select id="toCity"></select></div>
+          </div>
+        </div>
+        <div class="field"><label for="departDate">Departure</label><input type="date" id="departDate"></div>
+        <div class="field" id="returnWrap"><label for="returnDate">Return</label><input type="date" id="returnDate"></div>
+        <div class="field"><label for="pax">Passengers &amp; class</label>
+          <select id="pax">
+            <option value="1">1 Adult · Economy</option>
+            <option value="2">2 Adults · Economy</option>
+            <option value="3">3 Adults · Economy</option>
+            <option value="4">4 Adults · Economy</option>
+            <option value="1b">1 Adult · Business</option>
+            <option value="2b">2 Adults · Business</option>
+          </select>
+        </div>
+      </div>
+      <div class="err" id="searchErr" role="alert"></div>
+      <button class="search-btn" type="submit">🔍 &nbsp;Search flights</button>
+      <div class="quick-routes" aria-label="Quick routes">
+        <button type="button" data-route="DAC,DXB">Dhaka → Dubai</button>
+        <button type="button" data-route="DAC,CXB">Dhaka → Cox's Bazar</button>
+        <button type="button" data-route="DAC,KUL">Dhaka → Kuala Lumpur</button>
+        <button type="button" data-route="DAC,DOH">Dhaka → Doha</button>
+        <button type="button" data-route="DAC,CGP">Dhaka → Chattogram</button>
+      </div>
+    </form>
+
+    <div class="steps" id="steps" aria-label="Booking progress">
+      <div class="step on" data-n="1" data-step="search">Search</div>
+      <div class="step" data-n="2" data-step="flights">Choose flight</div>
+      <div class="step" data-n="3" data-step="details">Passenger details</div>
+      <div class="step" data-n="4" data-step="payment">Payment</div>
+      <div class="step" data-n="5" data-step="done">E-ticket</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- RESULTS -->
+  <section id="resultsSection" class="hidden" aria-live="polite">
+    <div class="results-head">
+      <h2 id="resultsTitle">Flights</h2>
+      <span class="meta" id="resultsMeta"></span>
+    </div>
+    <div class="filters">
+      <button class="chip on" data-filter="all">All flights</button>
+      <button class="chip" data-filter="nonstop">Non-stop only</button>
+      <button class="chip" data-filter="refund">Refundable</button>
+      <select id="sortSel" aria-label="Sort flights">
+        <option value="price">Sort: Lowest price</option>
+        <option value="duration">Sort: Shortest duration</option>
+        <option value="early">Sort: Earliest departure</option>
+      </select>
+      <select id="airlineSel" aria-label="Filter by airline"><option value="">All airlines</option></select>
+    </div>
+    <div id="flightList"></div>
+  </section>
+
+  <div id="emptyState" class="empty" style="margin-top:6px">
+    Pick a route and tap <b>Search flights</b> — fares for Biman, US-Bangla, Novoair, Emirates, Qatar Airways and more will appear here with live-style prices in BDT.
+  </div>
+
+  <!-- BOOKING -->
+  <section id="bookingSection" class="hidden">
+    <button class="backlink" id="backToResults">← Back to flights</button>
+    <div class="layout">
+      <div>
+        <form id="paxForm" novalidate>
+          <div class="panel">
+            <h3>Passenger details</h3>
+            <div class="frow">
+              <div><label for="pName">Full name (as on passport / NID)</label><input id="pName" autocomplete="name" placeholder="e.g. Yeasin Ahammed"></div>
+              <div><label for="pPhone">Mobile number</label><input id="pPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+              <div><label for="pEmail">Email for e-ticket</label><input id="pEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+              <div><label for="pDoc">Passport / NID number</label><input id="pDoc" placeholder="e.g. A01234567"></div>
+              <div><label for="pGender">Gender</label><select id="pGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+              <div><label for="pDob">Date of birth</label><input id="pDob" type="date"></div>
+            </div>
+            <div class="err" id="paxErr" role="alert"></div>
+          </div>
+
+          <div class="panel" id="paymentPanel">
+            <h3>Payment</h3>
+            <div class="pay-tabs" role="tablist" aria-label="Payment method">
+              <button type="button" class="on" data-pay="bkash">bKash<small>Mobile banking</small></button>
+              <button type="button" data-pay="nagad">Nagad<small>Mobile banking</small></button>
+              <button type="button" data-pay="card">Card<small>Visa · Mastercard · Amex</small></button>
+            </div>
+            <div id="payBkash">
+              <div class="frow"><div class="full"><label for="bkashNum">bKash wallet number</label><input id="bkashNum" inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
+              <p class="note">Demo only — in the live product this step opens the SSLCommerz / ShurjoPay checkout and the bKash PIN screen.</p>
+            </div>
+            <div id="payNagad" class="hidden">
+              <div class="frow"><div class="full"><label for="nagadNum">Nagad wallet number</label><input id="nagadNum" inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
+              <p class="note">Demo only — no real money moves in this prototype.</p>
+            </div>
+            <div id="payCard" class="hidden">
+              <div class="frow">
+                <div class="full"><label for="cardNum">Card number</label><input id="cardNum" inputmode="numeric" placeholder="4242 4242 4242 4242"></div>
+                <div><label for="cardExp">Expiry</label><input id="cardExp" placeholder="MM / YY"></div>
+                <div><label for="cardCvc">CVC</label><input id="cardCvc" inputmode="numeric" placeholder="123"></div>
+              </div>
+              <p class="note">Demo only — use any numbers. The live build would hand this to the payment gateway, never store card data.</p>
+            </div>
+            <div class="err" id="payErr" role="alert"></div>
+            <button class="pay-btn" type="submit" id="payBtn">Pay now</button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="panel summary" aria-label="Fare summary">
+        <h3>Fare summary</h3>
+        <div id="summaryBody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CONFIRMATION -->
+  <section id="doneSection" class="hidden">
+    <div class="success-banner">✓ Booking confirmed — your demo e-ticket is ready below. A copy would be emailed to the passenger in the live product.</div>
+    <div class="ticket">
+      <div class="ticket-head">
+        <div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#bcd3e8">Booking reference / PNR</div><div class="pnr" id="tPnr">—</div></div>
+        <div style="text-align:right"><div style="font-size:12px;color:#bcd3e8">Status</div><b>CONFIRMED · E-TICKET ISSUED</b></div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-grid" id="ticketGrid"></div>
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="note" id="ticketNote"></p>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="pay-btn" style="flex:1;min-width:200px" id="copyPnrBtn" type="button">Copy PNR</button>
+      <button class="chip" style="flex:1;min-width:200px;min-height:54px" id="newSearchBtn" type="button">Book another flight</button>
+    </div>
+    <p class="note" id="copyMsg" aria-live="polite"></p>
+  </section>
+
+  <!-- POPULAR ROUTES -->
+  <section class="section" id="popular">
+    <h2>Popular routes from Dhaka</h2>
+    <p class="lead">Tap any route to load it into the search box — starting fares are the typical demo fares this prototype generates.</p>
+    <div class="cards" id="popularCards"></div>
+  </section>
+
+  <!-- LAUNCH CHECKLIST -->
+  <section class="section" id="launch">
+    <h2>What it takes to launch this for real</h2>
+    <p class="lead">The demo above is the product surface. Turning it into a business like GoZayaan or ShareTrip needs four things behind it:</p>
+    <ul class="checklist">
+      <li><span class="n">1</span><div><b>License first</b><span>Company registration (RJSC), trade license, TIN/VAT — then a travel agency license from the Ministry of Civil Aviation &amp; Tourism and ATAB membership. A draft ordinance proposing a Tk 1 crore bank guarantee for online travel agencies is still not final — check its status before big spending.</span></div></li>
+      <li><span class="n">2</span><div><b>Ticket inventory</b><span>Start as a sub-agent under an IATA consolidator, or connect the Duffel flight API ($3 per confirmed order + 1% on managed content) so tickets are issued under Duffel's IATA. Own IATA later: GoLite starts prepaid, GoStandard needs a ~BDT 30 lakh bank guarantee in Bangladesh.</span></div></li>
+      <li><span class="n">3</span><div><b>Payments</b><span>SSLCommerz or ShurjoPay for cards, bKash and Nagad in one integration — the gateway carries the PCI compliance burden. Add Stripe later for international cards.</span></div></li>
+      <li><span class="n">4</span><div><b>Operations</b><span>PNR management, refund &amp; date-change handling, and a support desk — most OTA complaints are about refunds, not search. Budget for that team from day one.</span></div></li>
+    </ul>
+  </section>
+
+  <footer>FlyDesk is a working MVP prototype for demo purposes. Fares are generated sample data, not live airline prices, and no real booking or payment takes place.</footer>
+</main>
+
+<script>
+var AIRPORTS = [
+  {code:"DAC", city:"Dhaka", name:"Hazrat Shahjalal Intl", country:"Bangladesh"},
+  {code:"CGP", city:"Chattogram", name:"Shah Amanat Intl", country:"Bangladesh"},
+  {code:"CXB", city:"Cox's Bazar", name:"Cox's Bazar Airport", country:"Bangladesh"},
+  {code:"ZYL", city:"Sylhet", name:"Osmani Intl", country:"Bangladesh"},
+  {code:"RJH", city:"Rajshahi", name:"Shah Makhdum Airport", country:"Bangladesh"},
+  {code:"JSR", city:"Jashore", name:"Jashore Airport", country:"Bangladesh"},
+  {code:"BZL", city:"Barishal", name:"Barishal Airport", country:"Bangladesh"},
+  {code:"DXB", city:"Dubai", name:"Dubai Intl", country:"UAE"},
+  {code:"DOH", city:"Doha", name:"Hamad Intl", country:"Qatar"},
+  {code:"KUL", city:"Kuala Lumpur", name:"Kuala Lumpur Intl", country:"Malaysia"},
+  {code:"SIN", city:"Singapore", name:"Changi Airport", country:"Singapore"},
+  {code:"BKK", city:"Bangkok", name:"Suvarnabhumi Airport", country:"Thailand"},
+  {code:"DEL", city:"Delhi", name:"Indira Gandhi Intl", country:"India"},
+  {code:"CCU", city:"Kolkata", name:"Netaji Subhas Chandra Bose Intl", country:"India"},
+  {code:"IST", city:"Istanbul", name:"Istanbul Airport", country:"Türkiye"},
+  {code:"LHR", city:"London", name:"Heathrow Airport", country:"United Kingdom"},
+  {code:"MLE", city:"Malé", name:"Velana Intl", country:"Maldives"},
+  {code:"KTM", city:"Kathmandu", name:"Tribhuvan Intl", country:"Nepal"}
+];
+var AIRLINES = [
+  {code:"BG", name:"Biman Bangladesh Airlines", color:"#006a4e", domestic:true, intl:true},
+  {code:"BS", name:"US-Bangla Airlines", color:"#0a4d8f", domestic:true, intl:true},
+  {code:"VQ", name:"Novoair", color:"#7a1f8f", domestic:true, intl:false},
+  {code:"2A", name:"Air Astra", color:"#b3540a", domestic:true, intl:false},
+  {code:"EK", name:"Emirates", color:"#a6192e", domestic:false, intl:true},
+  {code:"QR", name:"Qatar Airways", color:"#5c0632", domestic:false, intl:true},
+  {code:"TK", name:"Turkish Airlines", color:"#c8102e", domestic:false, intl:true},
+  {code:"SQ", name:"Singapore Airlines", color:"#8a6d1a", domestic:false, intl:true},
+  {code:"AI", name:"Air India", color:"#b03a2e", domestic:false, intl:true},
+  {code:"MH", name:"Malaysia Airlines", color:"#0b3d91", domestic:false, intl:true}
+];
+/* typical one-way base distances (km) keyed by sorted pair; fallback by hash */
+var DIST = {"CGP-DAC":330,"CXB-DAC":390,"DAC-ZYL":200,"DAC-RJH":190,"DAC-JSR":140,"BZL-DAC":120,
+"DAC-DXB":3550,"DAC-DOH":3250,"DAC-KUL":2600,"DAC-SIN":2900,"BKK-DAC":1450,"DAC-DEL":1430,"CCU-DAC":240,
+"DAC-IST":5900,"DAC-LHR":8000,"DAC-MLE":2900,"DAC-KTM":660,"CGP-DXB":3600,"CGP-DOH":3350};
+
+var state = { flights:[], selected:null, search:null, payMethod:"bkash", pnr:null };
+
+function $(id){ return document.getElementById(id); }
+function ap(code){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].code===code) return AIRPORTS[i]; return AIRPORTS[0]; }
+function fmt(n){ return "৳" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function hashStr(s){ var h=0; for(var i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return Math.abs(h); }
+function seeded(seed, min, max){ var x = Math.sin(seed)*10000; var f = x - Math.floor(x); return Math.floor(min + f*(max-min+1)); }
+function pad(n){ return (n<10?"0":"")+n; }
+function timeStr(mins){ mins=((mins%1440)+1440)%1440; return pad(Math.floor(mins/60))+":"+pad(mins%60); }
+function durStr(m){ return Math.floor(m/60)+"h "+pad(m%60)+"m"; }
+function todayPlus(d){ var t=new Date(); t.setDate(t.getDate()+d); return t.toISOString().slice(0,10); }
+function niceDate(iso){ if(!iso) return "—"; var d=new Date(iso+"T00:00:00"); return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); }
+
+function fillAirports(){
+  var opts = AIRPORTS.map(function(a){ return '<option value="'+a.code+'">'+a.city+' ('+a.code+') — '+a.name+'</option>'; }).join("");
+  $("fromCity").innerHTML = opts; $("toCity").innerHTML = opts;
+  $("fromCity").value = "DAC"; $("toCity").value = "DXB";
+  $("departDate").value = todayPlus(7); $("departDate").min = todayPlus(0);
+  $("returnDate").value = todayPlus(12); $("returnDate").min = todayPlus(0);
+}
+function setStep(name){
+  var order = ["search","flights","details","payment","done"];
+  var idx = order.indexOf(name);
+  var steps = document.querySelectorAll(".step");
+  steps.forEach(function(el,i){
+    el.classList.toggle("on", i===idx);
+    el.classList.toggle("done", i<idx);
+  });
+}
+
+function genFlights(from, to, dateIso, business){
+  var domestic = ap(from).country==="Bangladesh" && ap(to).country==="Bangladesh";
+  var key = [from,to].sort().join("-");
+  var dist = DIST[key] || (900 + (hashStr(key)%2600));
+  var flyMins = Math.round(dist/13) + 25; /* rough block time */
+  var pool = AIRLINES.filter(function(a){ return domestic ? a.domestic : a.intl; });
+  var seedBase = hashStr(from+to+dateIso);
+  var count = domestic ? 6 : 7;
+  var flights = [];
+  for(var i=0;i<count;i++){
+    var al = pool[(seedBase + i*3) % pool.length];
+    var dep = seeded(seedBase + i*17, 360, 1380);
+    var stops = domestic ? 0 : (seeded(seedBase + i*29, 0, 10) < 6 ? 0 : 1);
+    var total = flyMins + (stops ? seeded(seedBase+i*31, 60, 180) : 0);
+    var base = domestic ? (2400 + dist*4.2) : (14500 + dist*7.4);
+    var price = Math.round((base * (0.88 + seeded(seedBase+i*13,0,45)/100) * (business?2.3:1))/10)*10 - 1;
+    flights.push({
+      id:"F"+i, airline:al, flightNo: al.code+" "+(100+seeded(seedBase+i*7,0,880)),
+      dep:dep, arr:dep+total, dur:total, stops:stops,
+      stopCity: stops ? (["Delhi","Kolkata","Doha","Dubai","Kuala Lumpur","Bangkok"])[seeded(seedBase+i*41,0,5)] : null,
+      price:price, refundable: seeded(seedBase+i*53,0,10)>5,
+      baggage: domestic ? "20 kg" : "30 kg", meal: !domestic || seeded(seedBase+i*59,0,10)>4,
+      seats: seeded(seedBase+i*61,2,14)
+    });
+  }
+  flights.sort(function(a,b){ return a.price-b.price; });
+  return flights;
+}
+
+function renderFlights(){
+  var f = state.flights.slice();
+  var filter = document.querySelector(".chip.on") ? document.querySelector(".chip.on").getAttribute("data-filter") : "all";
+  if(filter==="nonstop") f = f.filter(function(x){ return x.stops===0; });
+  if(filter==="refund") f = f.filter(function(x){ return x.refundable; });
+  var alSel = $("airlineSel").value;
+  if(alSel) f = f.filter(function(x){ return x.airline.code===alSel; });
+  var sort = $("sortSel").value;
+  if(sort==="price") f.sort(function(a,b){ return a.price-b.price; });
+  if(sort==="duration") f.sort(function(a,b){ return a.dur-b.dur; });
+  if(sort==="early") f.sort(function(a,b){ return a.dep-b.dep; });
+
+  var s = state.search;
+  if(!f.length){ $("flightList").innerHTML = '<div class="empty">No flights match these filters. Try clearing the filters.</div>'; return; }
+  $("flightList").innerHTML = f.map(function(x){
+    var stopTxt = x.stops===0 ? '<span class="stop" style="color:var(--ok)">Non-stop</span>' : '<span class="stop">1 stop · '+x.stopCity+'</span>';
+    return '<article class="flight">'
+      + '<div class="flight-top">'
+      + '<div class="airline"><div class="alogo" style="background:'+x.airline.color+'">'+x.airline.code+'</div><div><b>'+x.airline.name+'</b><span>'+x.flightNo+' · '+(s.business?'Business':'Economy')+'</span></div></div>'
+      + '<div class="timeline"><div class="t"><b>'+timeStr(x.dep)+'</b><span>'+s.from+'</span></div>'
+      + '<div class="path"><small>'+durStr(x.dur)+'</small><div class="line"></div>'+stopTxt+'</div>'
+      + '<div class="t"><b>'+timeStr(x.arr)+'</b><span>'+s.to+(x.arr>=1440?' +1d':'')+'</span></div></div>'
+      + '<div class="pricebox"><div class="p">'+fmt(x.price)+'</div><small>per person · incl. taxes</small>'
+      + '<button type="button" data-select="'+x.id+'">Select →</button></div>'
+      + '</div>'
+      + '<div class="tags"><span class="tag">🧳 Baggage '+x.baggage+'</span>'
+      + (x.meal?'<span class="tag">🍱 Meal included</span>':'')
+      + (x.refundable?'<span class="tag refund">Refundable</span>':'<span class="tag refund">Partially refundable</span>')
+      + '<span class="tag">Only '+x.seats+' seats left at this fare</span></div>'
+      + '</article>';
+  }).join("");
+  var btns = document.querySelectorAll("[data-select]");
+  btns.forEach(function(b){ b.addEventListener("click", function(){ selectFlight(b.getAttribute("data-select")); }); });
+}
+
+function doSearch(){
+  var from = $("fromCity").value, to = $("toCity").value;
+  var dep = $("departDate").value, ret = $("returnDate").value;
+  var trip = document.querySelector('input[name="trip"]:checked').value;
+  var err = $("searchErr"); err.style.display="none";
+  if(from===to){ err.textContent="From and To can't be the same city. Pick a different destination."; err.style.display="block"; return; }
+  if(!dep){ err.textContent="Pick a departure date."; err.style.display="block"; return; }
+  if(trip==="round" && ret && ret < dep){ err.textContent="Return date is before the departure date."; err.style.display="block"; return; }
+  var paxVal = $("pax").value;
+  var business = paxVal.indexOf("b")>-1;
+  var pax = parseInt(paxVal,10);
+  state.search = { from:from, to:to, dep:dep, ret: trip==="round"?ret:null, trip:trip, pax:pax, business:business };
+  state.flights = genFlights(from, to, dep, business);
+  var names = {};
+  state.flights.forEach(function(x){ names[x.airline.code]=x.airline.name; });
+  $("airlineSel").innerHTML = '<option value="">All airlines</option>' + Object.keys(names).map(function(k){ return '<option value="'+k+'">'+names[k]+'</option>'; }).join("");
+  $("resultsTitle").textContent = ap(from).city + " → " + ap(to).city;
+  $("resultsMeta").textContent = niceDate(dep) + (state.search.ret ? " · return " + niceDate(ret) : " · one way") + " · " + pax + " passenger" + (pax>1?"s":"") + " · " + (business?"Business":"Economy") + " · " + state.flights.length + " flights found";
+  $("emptyState").classList.add("hidden");
+  $("doneSection").classList.add("hidden");
+  $("bookingSection").classList.add("hidden");
+  $("resultsSection").classList.remove("hidden");
+  setStep("flights");
+  renderFlights();
+  $("resultsSection").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function fareBreakdown(){
+  var s = state.search, x = state.selected;
+  var base = Math.round(x.price*0.82), tax = x.price - base;
+  var total = x.price * s.pax * (s.ret ? 2 : 1);
+  return { base:base, tax:tax, total:total };
+}
+function renderSummary(){
+  var s = state.search, x = state.selected, fb = fareBreakdown();
+  $("summaryBody").innerHTML =
+    '<div class="row"><span>'+x.airline.name+'<br><small style="color:var(--muted)">'+x.flightNo+' · '+timeStr(x.dep)+' → '+timeStr(x.arr)+'</small></span><b>'+s.from+' → '+s.to+'</b></div>'
+    + '<div class="row"><span>Departure</span><span>'+niceDate(s.dep)+'</span></div>'
+    + (s.ret ? '<div class="row"><span>Return (same fare)</span><span>'+niceDate(s.ret)+'</span></div>' : '')
+    + '<div class="row"><span>Base fare × '+s.pax+'</span><span>'+fmt(fb.base*s.pax)+'</span></div>'
+    + '<div class="row"><span>Taxes &amp; fees × '+s.pax+'</span><span>'+fmt(fb.tax*s.pax)+'</span></div>'
+    + (s.ret ? '<div class="row"><span>Round-trip multiplier</span><span>× 2</span></div>' : '')
+    + '<div class="row total"><span>Total to pay</span><span>'+fmt(fb.total)+'</span></div>'
+    + '<p class="note">Free date change within 24 hours on this demo fare. Refund: '+(x.refundable?'full refund to original payment method':'partial, fare rules apply')+'.</p>';
+  $("payBtn").textContent = "Pay " + fmt(fb.total) + " →";
+}
+
+function selectFlight(id){
+  for(var i=0;i<state.flights.length;i++) if(state.flights[i].id===id) state.selected = state.flights[i];
+  $("resultsSection").classList.add("hidden");
+  $("bookingSection").classList.remove("hidden");
+  renderSummary();
+  setStep("details");
+  $("bookingSection").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function makePnr(){
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out="";
+  var seed = Date.now();
+  for(var i=0;i<6;i++){ seed = (seed*9301+49297)%233280; out += chars[Math.floor((seed/233280)*chars.length)]; }
+  return out;
+}
+
+function submitBooking(e){
+  e.preventDefault();
+  var err = $("paxErr"); err.style.display="none";
+  var perr = $("payErr"); perr.style.display="none";
+  var name = $("pName").value.trim(), phone = $("pPhone").value.trim(), email = $("pEmail").value.trim(), doc = $("pDoc").value.trim();
+  if(name.length<3){ err.textContent="Enter the passenger's full name as on passport / NID."; err.style.display="block"; err.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if(!/^01\d{9}$/.test(phone.replace(/[\s-]/g,""))){ err.textContent="Enter a valid 11-digit mobile number starting with 01."; err.style.display="block"; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent="Enter a valid email — the e-ticket is sent there."; err.style.display="block"; return; }
+  if(doc.length<5){ err.textContent="Enter the passport or NID number."; err.style.display="block"; return; }
+  if(state.payMethod==="bkash" && !/^01\d{9}$/.test($("bkashNum").value.trim())){ perr.textContent="Enter your 11-digit bKash number."; perr.style.display="block"; return; }
+  if(state.payMethod==="nagad" && !/^01\d{9}$/.test($("nagadNum").value.trim())){ perr.textContent="Enter your 11-digit Nagad number."; perr.style.display="block"; return; }
+  if(state.payMethod==="card" && $("cardNum").value.replace(/\s/g,"").length<12){ perr.textContent="Enter a card number (demo: any 12+ digits)."; perr.style.display="block"; return; }
+
+  setStep("payment");
+  var btn = $("payBtn"); btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Processing payment…';
+  setTimeout(function(){
+    btn.disabled = false; btn.textContent = "Pay now";
+    state.pnr = makePnr();
+    showTicket(name, email);
+  }, 1400);
+}
+
+function showTicket(name, email){
+  var s = state.search, x = state.selected, fb = fareBreakdown();
+  $("tPnr").textContent = state.pnr;
+  $("ticketGrid").innerHTML =
+    cell("Passenger", name) + cell("Flight", x.airline.name + " · " + x.flightNo)
+    + cell("Route", ap(s.from).city + " ("+s.from+") → " + ap(s.to).city + " ("+s.to+")")
+    + cell("Date", niceDate(s.dep)) + cell("Departure", timeStr(x.dep)) + cell("Arrival", timeStr(x.arr))
+    + cell("Duration", durStr(x.dur) + (x.stops? " · 1 stop "+x.stopCity : " · Non-stop"))
+    + cell("Class / Baggage", (s.business?"Business":"Economy") + " · " + x.baggage)
+    + cell("Passengers", s.pax) + cell("Total paid", fmt(fb.total))
+    + cell("Payment", state.payMethod==="card" ? "Card" : (state.payMethod==="bkash" ? "bKash" : "Nagad"))
+    + cell("E-ticket sent to", email);
+  $("ticketNote").textContent = s.ret ? ("Return journey on " + niceDate(s.ret) + " is booked under the same PNR. Check in online 24 hours before departure and carry your passport/NID.") : "Check in online 24 hours before departure and carry your passport/NID to the airport.";
+  $("bookingSection").classList.add("hidden");
+  $("doneSection").classList.remove("hidden");
+  setStep("done");
+  renderSummaryBtn();
+  $("doneSection").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cell(k,v){ return '<div><small>'+k+'</small><b>'+v+'</b></div>'; }
+function renderSummaryBtn(){ $("payBtn").textContent = "Pay " + fmt(fareBreakdown().total) + " →"; }
+
+/* popular routes */
+var POPULAR = [
+  {from:"DAC", to:"DXB", note:"Most searched international route — work, family visits & holidays."},
+  {from:"DAC", to:"CXB", note:"Bangladesh's favourite beach getaway, about 1 hour in the air."},
+  {from:"DAC", to:"KUL", note:"Big for students, workers and Malaysia holidays."},
+  {from:"DAC", to:"DOH", note:"Qatar hub — one stop onward to Europe & North America."},
+  {from:"DAC", to:"CGP", note:"Quick domestic hop to the port city."},
+  {from:"DAC", to:"MLE", note:"Honeymoon favourite — direct-ish hops to the Maldives."}
+];
+function renderPopular(){
+  $("popularCards").innerHTML = POPULAR.map(function(r){
+    var sample = genFlights(r.from, r.to, todayPlus(7), false)[0];
+    return '<button type="button" class="card route-card" data-pop="'+r.from+','+r.to+'"><div class="price">'+ap(r.from).city+' → '+ap(r.to).city+'</div><h3>From '+fmt(sample.price)+' <span style="color:var(--muted);font-weight:500;font-size:13px">one way · '+sample.airline.name+'</span></h3><p>'+r.note+'</p></button>';
+  }).join("");
+  document.querySelectorAll("[data-pop]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-pop").split(",");
+      $("fromCity").value = parts[0]; $("toCity").value = parts[1];
+      window.scrollTo({top:0, behavior:"smooth"});
+      setTimeout(doSearch, 350);
+    });
+  });
+}
+
+/* events */
+$("searchForm").addEventListener("submit", function(e){ e.preventDefault(); doSearch(); });
+$("swapBtn").addEventListener("click", function(){ var a=$("fromCity").value; $("fromCity").value=$("toCity").value; $("toCity").value=a; });
+document.querySelectorAll('input[name="trip"]').forEach(function(r){
+  r.addEventListener("change", function(){ $("returnWrap").style.opacity = (r.value==="oneway" && r.checked) ? ".4" : "1"; $("returnDate").disabled = (r.value==="oneway" && r.checked); });
+});
+document.querySelectorAll(".quick-routes button").forEach(function(b){
+  b.addEventListener("click", function(){ var p=b.getAttribute("data-route").split(","); $("fromCity").value=p[0]; $("toCity").value=p[1]; doSearch(); });
+});
+document.querySelectorAll(".chip[data-filter]").forEach(function(c){
+  c.addEventListener("click", function(){
+    document.querySelectorAll(".chip[data-filter]").forEach(function(x){ x.classList.remove("on"); });
+    c.classList.add("on"); renderFlights();
+  });
+});
+$("sortSel").addEventListener("change", renderFlights);
+$("airlineSel").addEventListener("change", renderFlights);
+$("backToResults").addEventListener("click", function(){
+  $("bookingSection").classList.add("hidden"); $("resultsSection").classList.remove("hidden"); setStep("flights");
+});
+document.querySelectorAll(".pay-tabs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".pay-tabs button").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); state.payMethod = b.getAttribute("data-pay"); setStep("payment");
+    $("payBkash").classList.toggle("hidden", state.payMethod!=="bkash");
+    $("payNagad").classList.toggle("hidden", state.payMethod!=="nagad");
+    $("payCard").classList.toggle("hidden", state.payMethod!=="card");
+  });
+});
+$("paxForm").addEventListener("submit", submitBooking);
+$("copyPnrBtn").addEventListener("click", function(){
+  var done = function(){ $("copyMsg").textContent = "PNR " + state.pnr + " copied."; };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(state.pnr).then(done, done); } else { done(); }
+});
+$("newSearchBtn").addEventListener("click", function(){
+  $("doneSection").classList.add("hidden"); setStep("search"); window.scrollTo({top:0, behavior:"smooth"});
+});
+
+fillAirports();
+renderPopular();
+</script>
+</body>
+</html>
